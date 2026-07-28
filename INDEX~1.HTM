@@ -1,0 +1,781 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outfit Muse</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F6D3DF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Outfit Muse">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FFF9F4;
+  --card:#FFFFFF;
+  --border:#F0E2E8;
+  --text:#3A2E33;
+  --text-secondary:#8A7A82;
+  --pink:#F6D3DF;
+  --pink-strong:#E8A9C2;
+  --pink-text:#B84C74;
+  --lav:#E9E1F7;
+  --lav-strong:#C9B8ED;
+  --lav-text:#6E56A8;
+  --mint:#DCF1E6;
+  --mint-strong:#A9DFC2;
+  --mint-text:#2E8F5D;
+  --amber:#FCEBD3;
+  --amber-strong:#F2CE93;
+  --amber-text:#9C6B14;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);}
+.app{max-width:520px;margin:0 auto;padding:20px 16px 60px;}
+.header{text-align:center;margin-bottom:18px;}
+.header h1{font-size:24px;font-weight:600;margin:0 0 4px;color:var(--pink-text);}
+.header p{font-size:13px;color:var(--text-secondary);margin:0;}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:18px;}
+.tab-btn{flex:1;border:none;background:transparent;padding:9px 4px;font-size:13px;font-weight:600;color:var(--text-secondary);border-radius:999px;cursor:pointer;}
+.tab-btn.active{background:var(--pink);color:var(--pink-text);}
+.section{display:none;}
+.section.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.card h2{font-size:15px;font-weight:600;margin:0 0 10px;}
+.card .hint{font-size:12px;color:var(--text-secondary);margin:-6px 0 12px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--text);user-select:none;}
+.chip.selected{background:var(--lav);border-color:var(--lav-strong);color:var(--lav-text);font-weight:600;}
+.chip.small{padding:5px 10px;font-size:12px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:5px;font-weight:600;}
+select,input[type=text],input[type=number]{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:14px;background:#fff;color:var(--text);font-family:inherit;}
+input[type=range]{width:100%;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--pink-strong);background:#fff;color:var(--pink-text);border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--pink);border-color:var(--pink-strong);}
+.btn-block{width:100%;}
+.btn-ghost{border-color:var(--border);color:var(--text-secondary);}
+.event-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.event-chip{display:flex;align-items:center;gap:6px;background:var(--amber);color:var(--amber-text);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;}
+.event-chip button{border:none;background:transparent;color:var(--amber-text);cursor:pointer;font-size:13px;line-height:1;padding:0;}
+.closet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.item-tile{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;position:relative;}
+.item-tile img{width:100%;height:88px;object-fit:cover;display:block;background:var(--bg);}
+.item-tile .item-tags{padding:6px 7px;}
+.item-tile .item-tags .t1{font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px;text-transform:capitalize;}
+.item-tile .item-tags .t2{font-size:10px;color:var(--text-secondary);}
+.item-tile .del{position:absolute;top:4px;right:4px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:22px;height:22px;font-size:13px;cursor:pointer;color:var(--pink-text);line-height:1;}
+.add-tile{border:1.5px dashed var(--pink-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:120px;cursor:pointer;color:var(--pink-text);background:#fffdfc;font-size:12px;font-weight:600;text-align:center;padding:8px;}
+.add-tile svg{width:22px;height:22px;}
+.pending-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;background:#fffdfc;}
+.pending-card .preview{display:flex;gap:12px;margin-bottom:12px;}
+.pending-card img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--bg);}
+.pending-card .status{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;}
+.spinner{width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--pink-strong);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty-state{text-align:center;padding:30px 10px;color:var(--text-secondary);font-size:13px;}
+.outfit-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.outfit-slot{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;text-align:center;}
+.outfit-slot img{width:100%;height:82px;object-fit:cover;display:block;background:var(--bg);}
+.outfit-slot .lbl{font-size:10px;color:var(--text-secondary);padding:5px 4px 6px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.outfit-slot.empty{display:flex;align-items:center;justify-content:center;height:110px;color:var(--text-secondary);font-size:11px;}
+.rationale{background:var(--lav);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.55;color:var(--lav-text);margin-bottom:14px;}
+.action-row{display:flex;gap:10px;}
+.action-row .btn{flex:1;}
+.icon{width:16px;height:16px;flex:none;}
+.saved-outfit{display:flex;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff;}
+.saved-outfit .thumbs{display:flex;gap:4px;}
+.saved-outfit .thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;}
+.saved-outfit .meta{flex:1;font-size:12px;color:var(--text-secondary);}
+.saved-outfit .meta .date{font-weight:700;color:var(--text);font-size:12px;margin-bottom:2px;}
+.badge{display:inline-block;background:var(--mint);color:var(--mint-text);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;margin-left:6px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Outfit Muse</h1>
+    <p>Your closet, your mood, your day &mdash; styled together.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="closet">Closet</button>
+    <button class="tab-btn" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="outfit">Outfit</button>
+    <button class="tab-btn" data-tab="saved">Saved</button>
+  </div>
+
+  <!-- CLOSET -->
+  <div class="section active" id="section-closet">
+    <div class="card">
+      <h2>My closet</h2>
+      <p class="hint">Snap a photo of each item. Outfit Muse guesses the details &mdash; you confirm them.</p>
+      <div id="pending-area"></div>
+      <div class="closet-grid" id="closet-grid"></div>
+      <input type="file" id="file-input" accept="image/*" capture="environment" style="display:none;">
+    </div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="section" id="section-today">
+    <div class="card">
+      <h2>How are you feeling?</h2>
+      <div class="chip-row" id="mood-chips"></div>
+    </div>
+    <div class="card">
+      <h2>Cycle check-in <span style="font-weight:400;color:var(--text-secondary);font-size:12px;">(simulated &mdash; no Health data connected)</span></h2>
+      <p class="hint" id="cycle-hint">This helps Outfit Muse favor comfortable fits when you need it.</p>
+      <div class="chip-row" style="margin-bottom:12px;">
+        <button type="button" class="chip small" id="cycle-track-on">Tracking</button>
+        <button type="button" class="chip small selected" id="cycle-track-off">Not tracking</button>
+      </div>
+      <div id="cycle-checkin-area"></div>
+      <div id="cycle-status-area"></div>
+      <div class="field" style="margin-top:12px;">
+        <label>Bloating / comfort need: <span id="bloat-label">none</span></label>
+        <input type="range" id="bloat-slider" min="0" max="3" value="0" step="1">
+      </div>
+    </div>
+    <div class="card">
+      <h2>Where's the day happening?</h2>
+      <div class="field">
+        <label>Location</label>
+        <div class="chip-row" id="location-chips"></div>
+      </div>
+      <div class="field">
+        <label>Environment</label>
+        <select id="environment">
+          <option value="office-formal">Office &mdash; formal / client-facing</option>
+          <option value="business-casual" selected>Office &mdash; business casual</option>
+          <option value="office-casual">Office &mdash; casual (tees, leggings OK)</option>
+          <option value="wfh-casual">Work from home / casual</option>
+          <option value="outdoor-onsite">Outdoors / onsite / warehouse</option>
+          <option value="athletic">Gym / athletic</option>
+          <option value="evening-social">Evening / social</option>
+        </select>
+        <p class="hint" style="margin-top:6px;margin-bottom:0;" id="office-casual-note"></p>
+      </div>
+      <div class="field">
+        <label>Weather</label>
+        <select id="weather">
+          <option value="cold">Cold</option>
+          <option value="cool" selected>Cool</option>
+          <option value="mild">Mild</option>
+          <option value="warm">Warm</option>
+          <option value="hot">Hot</option>
+        </select>
+        <p class="hint" style="margin-top:6px;margin-bottom:0;" id="weather-hint"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What's on the calendar?</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="event-input" placeholder="e.g. 10am client meeting">
+        <button class="btn" id="add-event-btn">Add</button>
+      </div>
+      <div class="event-list" id="event-list"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="generate-btn" style="padding:13px;font-size:15px;">Style my outfit</button>
+  </div>
+
+  <!-- OUTFIT -->
+  <div class="section" id="section-outfit">
+    <div class="card" id="outfit-card">
+      <div class="empty-state">Head to the <b>Today</b> tab and tap "Style my outfit" to get a suggestion.</div>
+    </div>
+  </div>
+
+  <!-- SAVED -->
+  <div class="section" id="section-saved">
+    <div class="card">
+      <h2>Saved outfits</h2>
+      <div id="saved-list"><div class="empty-state">Outfits you save will show up here.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const ICONS = {
+    plus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    star: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>'
+  };
+
+  const LS_CLOSET = 'outfitmuse_closet_v1';
+  const LS_SAVED = 'outfitmuse_saved_v1';
+
+  let closet = JSON.parse(localStorage.getItem(LS_CLOSET) || '[]');
+  let saved = JSON.parse(localStorage.getItem(LS_SAVED) || '[]');
+  let events = [];
+  let mood = null;
+  let lastOutfit = null;
+
+  function persistCloset(){ localStorage.setItem(LS_CLOSET, JSON.stringify(closet)); }
+  function persistSaved(){ localStorage.setItem(LS_SAVED, JSON.stringify(saved)); }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('section-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------- Mood & cycle chips ----------
+  const MOODS = ['Cozy','Confident','Low-key','Playful','Powerful','Comfy first'];
+  const moodWrap = document.getElementById('mood-chips');
+  MOODS.forEach(m=>{
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = m;
+    c.addEventListener('click', ()=>{
+      document.querySelectorAll('#mood-chips .chip').forEach(x=>x.classList.remove('selected'));
+      c.classList.add('selected'); mood = m;
+    });
+    moodWrap.appendChild(c);
+  });
+
+  const bloatSlider = document.getElementById('bloat-slider');
+  const bloatLabel = document.getElementById('bloat-label');
+  const BLOAT_WORDS = ['none','a little','noticeable','high'];
+  function refreshBloatLabel(){ bloatLabel.textContent = BLOAT_WORDS[+bloatSlider.value]; }
+  let cycleManualBloatOverride = false;
+  bloatSlider.addEventListener('input', ()=>{ cycleManualBloatOverride = true; refreshBloatLabel(); });
+
+  // ---------- Cycle tracking (simulated, day-based) ----------
+  // Instead of picking a phase every time, you tell it what cycle day you're
+  // on roughly once a month. It carries the count forward a day at a time
+  // in between, and prompts again once a full assumed cycle has elapsed.
+  const LS_CYCLE = 'outfitmuse_cycle_v1';
+  let cycleState = JSON.parse(localStorage.getItem(LS_CYCLE) || 'null') || { tracking:false, cycleLength:28, dayAtCheckin:1, checkinDate:null };
+  function persistCycle(){ localStorage.setItem(LS_CYCLE, JSON.stringify(cycleState)); }
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function daysBetween(a,b){
+    return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
+  }
+  function computeCurrentDay(){
+    if(!cycleState.checkinDate) return null;
+    const len = cycleState.cycleLength || 28;
+    const elapsed = daysBetween(cycleState.checkinDate, todayStr());
+    const day = ((cycleState.dayAtCheckin - 1 + elapsed) % len + len) % len + 1;
+    return { day, elapsed, needsCheckin: elapsed >= len };
+  }
+  function phaseForDay(day, len){
+    const r = day / len;
+    if(r <= 0.18) return {phase:'Menstrual', bloat:2};
+    if(r <= 0.46) return {phase:'Follicular', bloat:0};
+    if(r <= 0.57) return {phase:'Ovulation', bloat:0};
+    if(r <= 0.86) return {phase:'Luteal', bloat:1};
+    return {phase:'Luteal (PMS)', bloat:2};
+  }
+
+  const trackOnBtn = document.getElementById('cycle-track-on');
+  const trackOffBtn = document.getElementById('cycle-track-off');
+  const checkinArea = document.getElementById('cycle-checkin-area');
+  const statusArea = document.getElementById('cycle-status-area');
+  const cycleHint = document.getElementById('cycle-hint');
+
+  function renderCheckinForm(prefillDay){
+    checkinArea.innerHTML = `
+      <div style="background:var(--bg);border-radius:10px;padding:10px;margin-bottom:10px;">
+        <div class="field" style="margin-bottom:8px;">
+          <label>What cycle day are you on today? (day 1 = first day of period)</label>
+          <input type="number" id="cycle-day-input" min="1" max="60" value="${prefillDay||1}">
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Average cycle length (days)</label>
+          <input type="number" id="cycle-length-input" min="20" max="45" value="${cycleState.cycleLength||28}">
+        </div>
+        <button class="btn btn-primary btn-block" id="cycle-save-btn">Save</button>
+      </div>`;
+    document.getElementById('cycle-save-btn').addEventListener('click', ()=>{
+      const day = Math.max(1, Math.min(60, +document.getElementById('cycle-day-input').value || 1));
+      const len = Math.max(20, Math.min(45, +document.getElementById('cycle-length-input').value || 28));
+      cycleState.dayAtCheckin = day;
+      cycleState.cycleLength = len;
+      cycleState.checkinDate = todayStr();
+      persistCycle();
+      cycleManualBloatOverride = false;
+      renderCycleUI();
+    });
+  }
+
+  function renderCycleUI(){
+    if(!cycleState.tracking){
+      checkinArea.innerHTML = '';
+      statusArea.innerHTML = '';
+      cycleHint.textContent = 'This helps Outfit Muse favor comfortable fits when you need it.';
+      return;
+    }
+    const info = computeCurrentDay();
+    if(!info || info.needsCheckin){
+      cycleHint.textContent = info ? "It's been about a month — let's recalibrate." : "Let's start tracking.";
+      renderCheckinForm(info ? info.day : 1);
+      statusArea.innerHTML = '';
+      return;
+    }
+    checkinArea.innerHTML = '<button class="btn btn-ghost" id="cycle-recalibrate-btn" style="margin-bottom:10px;">Update cycle day</button>';
+    document.getElementById('cycle-recalibrate-btn').addEventListener('click', ()=> renderCheckinForm(info.day));
+    const ph = phaseForDay(info.day, cycleState.cycleLength);
+    cycleHint.textContent = 'This helps Outfit Muse favor comfortable fits when you need it.';
+    statusArea.innerHTML = `<div style="font-size:13px;margin-bottom:8px;">Day <b>${info.day}</b> of ${cycleState.cycleLength} &middot; <span class="badge">${ph.phase}</span></div>`;
+    if(!cycleManualBloatOverride){
+      bloatSlider.value = ph.bloat;
+      refreshBloatLabel();
+    }
+  }
+
+  trackOnBtn.addEventListener('click', ()=>{
+    cycleState.tracking = true; persistCycle();
+    trackOnBtn.classList.add('selected'); trackOffBtn.classList.remove('selected');
+    renderCycleUI();
+  });
+  trackOffBtn.addEventListener('click', ()=>{
+    cycleState.tracking = false; persistCycle();
+    trackOffBtn.classList.add('selected'); trackOnBtn.classList.remove('selected');
+    renderCycleUI();
+  });
+  if(cycleState.tracking){ trackOnBtn.classList.add('selected'); trackOffBtn.classList.remove('selected'); }
+  renderCycleUI();
+
+  // ---------- Location & seasonal weather default ----------
+  // No live weather connector is available, so picking a location sets a
+  // typical-for-the-month default (Burlingame and Foster City share the
+  // same mid-Peninsula microclimate) that you can still override below.
+  const LOCATIONS = [
+    {id:'home', label:'Home — Burlingame', city:'Burlingame, CA'},
+    {id:'work', label:'Work — Foster City', city:'Foster City, CA'}
+  ];
+  const SEASONAL_WEATHER = ['cool','cool','mild','mild','mild','mild','mild','mild','warm','warm','cool','cool'];
+  let selectedLocation = null;
+  const locationWrap = document.getElementById('location-chips');
+  const weatherSelect = document.getElementById('weather');
+  const weatherHint = document.getElementById('weather-hint');
+  LOCATIONS.forEach(loc=>{
+    const c = document.createElement('button');
+    c.className = 'chip small'; c.textContent = loc.label;
+    c.addEventListener('click', ()=>{
+      document.querySelectorAll('#location-chips .chip').forEach(x=>x.classList.remove('selected'));
+      c.classList.add('selected');
+      selectedLocation = loc;
+      const monthIdx = new Date().getMonth();
+      const monthName = new Date().toLocaleDateString(undefined,{month:'long'});
+      weatherSelect.value = SEASONAL_WEATHER[monthIdx];
+      weatherHint.textContent = `Typical for ${monthName} in ${loc.city} — adjust above if today's different.`;
+    });
+    locationWrap.appendChild(c);
+  });
+  weatherSelect.addEventListener('change', ()=>{
+    if(selectedLocation) weatherHint.textContent = `Manually set for ${selectedLocation.city}.`;
+  });
+
+  // ---------- Events ----------
+  const eventListEl = document.getElementById('event-list');
+  function renderEvents(){
+    eventListEl.innerHTML = '';
+    events.forEach((ev,i)=>{
+      const chip = document.createElement('span');
+      chip.className = 'event-chip';
+      chip.innerHTML = '<span></span><button aria-label="remove">&times;</button>';
+      chip.querySelector('span').textContent = ev;
+      chip.querySelector('button').addEventListener('click', ()=>{ events.splice(i,1); renderEvents(); });
+      eventListEl.appendChild(chip);
+    });
+  }
+  document.getElementById('add-event-btn').addEventListener('click', ()=>{
+    const inp = document.getElementById('event-input');
+    if(inp.value.trim()){ events.push(inp.value.trim()); inp.value=''; renderEvents(); }
+  });
+  document.getElementById('event-input').addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ document.getElementById('add-event-btn').click(); }
+  });
+
+  // ---------- Closet rendering ----------
+  const closetGrid = document.getElementById('closet-grid');
+  function renderCloset(){
+    closetGrid.innerHTML = '';
+    const addTile = document.createElement('div');
+    addTile.className = 'add-tile';
+    addTile.innerHTML = ICONS.camera + '<span>Add item</span>';
+    addTile.addEventListener('click', ()=> document.getElementById('file-input').click());
+    closetGrid.appendChild(addTile);
+
+    closet.forEach(item=>{
+      const tile = document.createElement('div');
+      tile.className = 'item-tile';
+      tile.innerHTML = `
+        <img src="${item.photo}">
+        <div class="item-tags">
+          <div class="t1">${item.name || item.type}</div>
+          <div class="t2">${item.color} &middot; ${item.formality}</div>
+        </div>
+        <button class="del" aria-label="remove">&times;</button>`;
+      tile.querySelector('.del').addEventListener('click', ()=>{
+        closet = closet.filter(i=>i.id!==item.id); persistCloset(); renderCloset();
+      });
+      closetGrid.appendChild(tile);
+    });
+  }
+  renderCloset();
+
+  // ---------- Add item flow ----------
+  const pendingArea = document.getElementById('pending-area');
+  document.getElementById('file-input').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=> startTagging(reader.result);
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  const TYPES = ['top','bottom','dress','outerwear','shoes','accessory'];
+  const FORMALITY = ['casual','smart-casual','business','formal','athletic'];
+  const FITS = ['fitted','regular','relaxed','stretchy'];
+
+  async function guessTagsFromPhoto(dataUrl){
+    const fallback = {name:'New item', type:'top', color:'', warmth:3, formality:'casual', fit:'regular', revealing:false};
+    if(!window.cowork || typeof window.cowork.askClaude !== 'function') return fallback;
+    try{
+      const prompt = 'Look at the clothing item photo in the provided data and classify it for a closet app. '+
+        'Respond with ONLY strict JSON, no markdown, no explanation, matching exactly this shape: '+
+        '{"name":"short descriptive name (2-4 words)","type":"top|bottom|dress|outerwear|shoes|accessory","color":"short color name","warmth":1-5 integer where 1 is very light and 5 is very warm,"formality":"casual|smart-casual|business|formal|athletic","fit":"fitted|regular|relaxed|stretchy","revealing":true or false, true only if the item is a crop top, very short shorts/skirt, low-cut, sheer, or otherwise not appropriate to wear in any office setting}';
+      const res = await window.cowork.askClaude(prompt, [dataUrl]);
+      console.log('askClaude tagging raw response:', res);
+      const text = typeof res === 'string' ? res : (res && res.text) ? res.text : JSON.stringify(res);
+      const match = text.match(/\{[\s\S]*\}/);
+      if(!match) return fallback;
+      const parsed = JSON.parse(match[0]);
+      return {
+        name: parsed.name || fallback.name,
+        type: TYPES.includes(parsed.type) ? parsed.type : fallback.type,
+        color: parsed.color || fallback.color,
+        warmth: (+parsed.warmth >=1 && +parsed.warmth<=5) ? +parsed.warmth : fallback.warmth,
+        formality: FORMALITY.includes(parsed.formality) ? parsed.formality : fallback.formality,
+        fit: FITS.includes(parsed.fit) ? parsed.fit : fallback.fit,
+        revealing: parsed.revealing === true
+      };
+    }catch(err){
+      console.warn('AI tagging failed, using fallback tags', err);
+      return fallback;
+    }
+  }
+
+  function startTagging(dataUrl){
+    pendingArea.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'pending-card';
+    card.innerHTML = `
+      <div class="preview">
+        <img src="${dataUrl}">
+        <div class="status"><div class="spinner"></div> AI is guessing the details&hellip;</div>
+      </div>`;
+    pendingArea.appendChild(card);
+
+    guessTagsFromPhoto(dataUrl).then(tags=>{
+      renderTagForm(card, dataUrl, tags);
+    });
+  }
+
+  function renderTagForm(card, dataUrl, tags){
+    card.innerHTML = `
+      <div class="preview">
+        <img src="${dataUrl}">
+        <div style="flex:1;">
+          <div class="field" style="margin-bottom:8px;">
+            <label>Name</label>
+            <input type="text" id="f-name" value="${tags.name}">
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Type</label>
+          <select id="f-type">${TYPES.map(t=>`<option value="${t}" ${t===tags.type?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <input type="text" id="f-color" value="${tags.color}">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Formality</label>
+          <select id="f-formality">${FORMALITY.map(t=>`<option value="${t}" ${t===tags.formality?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label>Fit</label>
+          <select id="f-fit">${FITS.map(t=>`<option value="${t}" ${t===tags.fit?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Warmth: <span id="f-warmth-out">${tags.warmth}</span>/5</label>
+        <input type="range" id="f-warmth" min="1" max="5" value="${tags.warmth}">
+      </div>
+      <div class="field">
+        <label>Office coverage</label>
+        <div class="chip-row">
+          <button type="button" class="chip small${tags.revealing?'':' selected'}" id="f-office-safe">Office-safe</button>
+          <button type="button" class="chip small${tags.revealing?' selected':''}" id="f-revealing-chip">Revealing / skip for office</button>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-ghost" id="f-cancel">Cancel</button>
+        <button class="btn btn-primary" id="f-save">Save to closet</button>
+      </div>`;
+    let revealingValue = !!tags.revealing;
+    card.querySelector('#f-office-safe').addEventListener('click', ()=>{
+      revealingValue = false;
+      card.querySelector('#f-office-safe').classList.add('selected');
+      card.querySelector('#f-revealing-chip').classList.remove('selected');
+    });
+    card.querySelector('#f-revealing-chip').addEventListener('click', ()=>{
+      revealingValue = true;
+      card.querySelector('#f-revealing-chip').classList.add('selected');
+      card.querySelector('#f-office-safe').classList.remove('selected');
+    });
+    card.querySelector('#f-warmth').addEventListener('input', e=>{
+      card.querySelector('#f-warmth-out').textContent = e.target.value;
+    });
+    card.querySelector('#f-cancel').addEventListener('click', ()=>{ pendingArea.innerHTML=''; });
+    card.querySelector('#f-save').addEventListener('click', ()=>{
+      const item = {
+        id: 'item_'+Date.now(),
+        photo: dataUrl,
+        name: card.querySelector('#f-name').value.trim() || 'Item',
+        type: card.querySelector('#f-type').value,
+        color: card.querySelector('#f-color').value.trim(),
+        formality: card.querySelector('#f-formality').value,
+        fit: card.querySelector('#f-fit').value,
+        warmth: +card.querySelector('#f-warmth').value,
+        revealing: revealingValue
+      };
+      closet.push(item);
+      persistCloset();
+      renderCloset();
+      pendingArea.innerHTML = '';
+    });
+  }
+
+  // ---------- Outfit generation ----------
+  const ENV_FORMALITY = {
+    'office-formal': ['business','formal'],
+    'business-casual': ['smart-casual','business'],
+    'office-casual': ['casual','smart-casual'],
+    'wfh-casual': ['casual','smart-casual'],
+    'outdoor-onsite': ['casual','athletic'],
+    'athletic': ['athletic'],
+    'evening-social': ['smart-casual','business','formal']
+  };
+  // Any environment on this list is still "the office" — casual is fine
+  // (t-shirts, leggings) but revealing items are a hard no regardless of
+  // their formality tag.
+  const OFFICE_ENVIRONMENTS = ['office-formal','business-casual','office-casual'];
+  const WEATHER_WARMTH = { cold:[4,5], cool:[3,4], mild:[2,3], warm:[1,2], hot:[1,1] };
+
+  document.getElementById('environment').addEventListener('change', (e)=>{
+    document.getElementById('office-casual-note').textContent = e.target.value==='office-casual'
+      ? 'Tees, leggings and the like are fine — just nothing revealing.' : '';
+  });
+
+  function localPick(context){
+    const wantFormality = ENV_FORMALITY[context.environment] || ['casual'];
+    const wantWarmth = WEATHER_WARMTH[context.weather] || [2,4];
+    const bloat = context.bloat;
+    const isOffice = OFFICE_ENVIRONMENTS.includes(context.environment);
+    const pool = isOffice ? closet.filter(i=>!i.revealing) : closet;
+
+    function score(item){
+      let s = 0;
+      if(wantFormality.includes(item.formality)) s += 3;
+      const w = item.warmth;
+      if(w>=wantWarmth[0]-1 && w<=wantWarmth[1]+1) s += 2;
+      if(bloat>=2){
+        if(item.fit==='relaxed'||item.fit==='stretchy') s += 3;
+        if(item.fit==='fitted') s -= 3;
+      }
+      return s;
+    }
+    function best(pool){
+      if(!pool.length) return null;
+      return pool.slice().sort((a,b)=>score(b)-score(a))[0];
+    }
+
+    const dresses = pool.filter(i=>i.type==='dress');
+    const tops = pool.filter(i=>i.type==='top');
+    const bottoms = pool.filter(i=>i.type==='bottom');
+    const shoes = pool.filter(i=>i.type==='shoes');
+    const outerwear = pool.filter(i=>i.type==='outerwear');
+    const accessory = pool.filter(i=>i.type==='accessory');
+
+    let chosen = {};
+    const useDress = dresses.length && (!tops.length || !bottoms.length || score(best(dresses)) >= 0);
+    if(useDress && dresses.length){
+      chosen.dress = best(dresses);
+    } else {
+      chosen.top = best(tops);
+      chosen.bottom = best(bottoms);
+    }
+    chosen.shoes = best(shoes);
+    if(wantWarmth[0]>=3 || context.weather==='cold') chosen.outerwear = best(outerwear);
+    if(accessory.length) chosen.accessory = best(accessory);
+
+    let rationale = `Picked with ${context.environment.replace(/-/g,' ')} in mind for ${context.weather} weather. `;
+    if(context.environment==='office-casual') rationale += `Kept it relaxed and casual-office appropriate — comfortable, but nothing too revealing. `;
+    else if(isOffice) rationale += `Kept everything office-appropriate. `;
+    if(bloat>=2){
+      const phaseNote = (context.cyclePhase && context.cyclePhase!=='not tracked') ? ` for your ${context.cyclePhase.toLowerCase()} phase` : '';
+      rationale += `Since comfort is the priority today${phaseNote}, this leans on relaxed, stretchy pieces around the middle. `;
+    }
+    if(context.mood) rationale += `Also kept your "${context.mood.toLowerCase()}" mood in the mix. `;
+    return { picks: chosen, rationale: rationale.trim() };
+  }
+
+  async function aiPick(context){
+    if(!window.cowork || typeof window.cowork.askClaude !== 'function') return null;
+    try{
+      const slim = closet.map(i=>({id:i.id, type:i.type, color:i.color, formality:i.formality, fit:i.fit, warmth:i.warmth, name:i.name, revealing:!!i.revealing}));
+      const prompt = 'You are a warm, practical personal stylist. Given the closet inventory and today\'s context in the provided data, '+
+        'choose ONE full outfit using ONLY item ids that exist in the inventory. Prefer a dress OR a top+bottom combo, plus shoes, '+
+        'and outerwear/accessory only if it truly fits the weather or mood. If bloating/comfort need is 2 or higher, strongly prefer bottoms/dresses with fit "relaxed" or "stretchy" over "fitted". '+
+        'If context.environment is "office-formal", "business-casual", or "office-casual", it is still an office day: casual pieces like t-shirts and leggings are fine, but you must NEVER choose an item with revealing:true, no exceptions. '+
+        'Respond with ONLY strict JSON, no markdown: {"top":"id or null","bottom":"id or null","dress":"id or null","shoes":"id or null","outerwear":"id or null","accessory":"id or null","rationale":"2-3 warm, encouraging sentences explaining the choice, mentioning comfort if relevant"}';
+      const res = await window.cowork.askClaude(prompt, [{closet: slim}, {context}]);
+      console.log('askClaude outfit raw response:', res);
+      const text = typeof res === 'string' ? res : (res && res.text) ? res.text : JSON.stringify(res);
+      const match = text.match(/\{[\s\S]*\}/);
+      if(!match) return null;
+      const parsed = JSON.parse(match[0]);
+      const byId = id => closet.find(i=>i.id===id) || null;
+      const picks = {};
+      ['top','bottom','dress','shoes','outerwear','accessory'].forEach(slot=>{
+        if(parsed[slot] && parsed[slot] !== 'null'){
+          const item = byId(parsed[slot]);
+          if(item) picks[slot] = item;
+        }
+      });
+      if(!picks.shoes && !picks.top && !picks.dress) return null;
+      // Hard safety net: never trust the model over the revealing flag for office days.
+      if(OFFICE_ENVIRONMENTS.includes(context.environment)){
+        const hasRevealing = Object.values(picks).some(item=>item && item.revealing);
+        if(hasRevealing) return null;
+      }
+      return { picks, rationale: parsed.rationale || 'Here is a look for today.' };
+    }catch(err){
+      console.warn('AI outfit generation failed, using local picker', err);
+      return null;
+    }
+  }
+
+  function renderOutfitLoading(){
+    document.getElementById('outfit-card').innerHTML = `
+      <div class="empty-state"><div class="spinner" style="margin:0 auto 10px;"></div>Styling your outfit&hellip;</div>`;
+  }
+
+  function renderOutfitEmpty(msg){
+    document.getElementById('outfit-card').innerHTML = `<div class="empty-state">${msg}</div>`;
+  }
+
+  const SLOT_ORDER = ['top','bottom','dress','shoes','outerwear','accessory'];
+  function renderOutfitResult(result){
+    lastOutfit = result;
+    const slotsHtml = SLOT_ORDER.filter(s=>result.picks[s]).map(slot=>{
+      const item = result.picks[slot];
+      return `<div class="outfit-slot"><img src="${item.photo}"><div class="lbl">${slot}</div></div>`;
+    }).join('');
+    document.getElementById('outfit-card').innerHTML = `
+      <h2>Today's look</h2>
+      <div class="outfit-slots">${slotsHtml}</div>
+      <div class="rationale">${result.rationale}</div>
+      <div class="action-row">
+        <button class="btn btn-ghost" id="try-again-btn">Try another</button>
+        <button class="btn btn-primary" id="save-outfit-btn">${ICONS.star} Save</button>
+      </div>`;
+    document.getElementById('try-again-btn').addEventListener('click', runGeneration);
+    document.getElementById('save-outfit-btn').addEventListener('click', ()=>{
+      saved.unshift({
+        date: new Date().toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}),
+        picks: SLOT_ORDER.filter(s=>result.picks[s]).map(s=>({slot:s, photo:result.picks[s].photo, name:result.picks[s].name})),
+        rationale: result.rationale
+      });
+      persistSaved();
+      renderSaved();
+      document.getElementById('save-outfit-btn').textContent = 'Saved!';
+    });
+  }
+
+  async function runGeneration(){
+    if(closet.length < 2){
+      renderOutfitEmpty('Add a few closet items first (at least a top/dress and shoes) so Outfit Muse has something to work with.');
+      return;
+    }
+    renderOutfitLoading();
+    let cyclePhaseLabel = 'not tracked';
+    let cycleDay = null;
+    if(cycleState.tracking){
+      const info = computeCurrentDay();
+      if(info && !info.needsCheckin){
+        cycleDay = info.day;
+        cyclePhaseLabel = phaseForDay(info.day, cycleState.cycleLength).phase;
+      }
+    }
+    const context = {
+      mood: mood,
+      cyclePhase: cyclePhaseLabel,
+      cycleDay: cycleDay,
+      bloat: +bloatSlider.value,
+      environment: document.getElementById('environment').value,
+      weather: document.getElementById('weather').value,
+      events: events.slice()
+    };
+    let result = await aiPick(context);
+    if(!result) result = localPick(context);
+    renderOutfitResult(result);
+  }
+
+  document.getElementById('generate-btn').addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelector('.tab-btn[data-tab="outfit"]').classList.add('active');
+    document.getElementById('section-outfit').classList.add('active');
+    runGeneration();
+  });
+
+  // ---------- Saved outfits ----------
+  function renderSaved(){
+    const el = document.getElementById('saved-list');
+    if(!saved.length){ el.innerHTML = '<div class="empty-state">Outfits you save will show up here.</div>'; return; }
+    el.innerHTML = saved.map((o,i)=>`
+      <div class="saved-outfit">
+        <div class="thumbs">${o.picks.map(p=>`<img src="${p.photo}">`).join('')}</div>
+        <div class="meta">
+          <div class="date">${o.date}</div>
+          <div>${o.rationale}</div>
+        </div>
+      </div>`).join('');
+  }
+  renderSaved();
+
+  refreshBloatLabel();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('service-worker.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

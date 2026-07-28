@@ -1,0 +1,15 @@
+{
+  "name": "Outfit Muse",
+  "short_name": "Outfit Muse",
+  "description": "Style today's outfit from your own closet, mood, and day.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9F4",
+  "theme_color": "#F6D3DF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
